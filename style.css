@@ -163,8 +163,8 @@ p { margin: 0 0 16px; }
 .section-head { text-align: center; max-width: 620px; margin: 0 auto 48px; }
 .section-sub { color: var(--text-muted); }
 
-.programs, .instructors, .blog, .testimonials { padding: 96px 0; }
-.instructors, .newsletter { background: var(--bg-alt); }
+.programs, .blog, .testimonials { padding: 96px 0; }
+.newsletter { background: var(--bg-alt); }
 
 /* Cards */
 .card-grid {
@@ -213,17 +213,6 @@ p { margin: 0 0 16px; }
 .post img { margin-bottom: 16px; }
 .post-date { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; }
 .post p:not(.post-date) { color: var(--text-muted); font-size: 0.92rem; }
-
-/* People */
-.people-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
-  text-align: center;
-}
-.person img { border-radius: 50%; width: 160px; height: 160px; object-fit: cover; margin: 0 auto 18px; }
-.person .role { color: var(--accent); font-size: 0.85rem; font-weight: 500; margin-bottom: 10px; }
-.person p:not(.role) { color: var(--text-muted); font-size: 0.92rem; }
 
 /* Quotes */
 .quote-grid {
@@ -313,6 +302,7 @@ button.link-arrow {
 
 .meditate-panel {
   position: relative;
+  overflow: hidden;
   background: var(--bg);
   border-radius: 20px;
   padding: 40px 32px 32px;
@@ -320,6 +310,40 @@ button.link-arrow {
   max-width: 420px;
   text-align: center;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+/* 프로그램별 색 테마: 같은 색상(hue) 안에서 명도·채도만 다르게 */
+.meditate-panel.theme-morning  { --tc1: hsl(85 60% 90%);  --tc2: hsl(85 40% 68%);  --tc3: hsl(85 55% 40%);  --tc4: hsl(85 35% 58%); }
+.meditate-panel.theme-breath   { --tc1: hsl(140 45% 90%); --tc2: hsl(140 35% 68%); --tc3: hsl(140 45% 32%); --tc4: hsl(140 30% 52%); }
+.meditate-panel.theme-sleep    { --tc1: hsl(226 45% 88%); --tc2: hsl(226 35% 62%); --tc3: hsl(226 55% 28%); --tc4: hsl(226 35% 48%); }
+.meditate-panel.theme-workshop { --tc1: hsl(35 60% 90%);  --tc2: hsl(35 50% 68%);  --tc3: hsl(35 60% 40%);  --tc4: hsl(35 40% 58%); }
+
+.meditate-banner {
+  display: block;
+  width: calc(100% + 64px);
+  height: 150px;
+  margin: -40px -32px 20px;
+  object-fit: cover;
+  border-radius: 20px 20px 0 0;
+}
+
+.meditate-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(135deg, var(--tc1, var(--bg)), var(--tc2, var(--accent-soft)), var(--tc4, var(--bg-alt)), var(--tc1, var(--bg)));
+  background-size: 300% 300%;
+  opacity: 0.82;
+  animation: ambientDrift 40s ease-in-out infinite;
+}
+
+.meditate-panel > *:not(.meditate-close) { position: relative; z-index: 1; }
+
+@keyframes ambientDrift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 .meditate-title {
@@ -333,27 +357,72 @@ button.link-arrow {
   position: absolute;
   top: 14px;
   right: 16px;
-  background: none;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
   border: none;
-  font-size: 1.1rem;
-  color: var(--text-muted);
+  font-size: 1rem;
+  color: var(--text);
   cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-.breath-circle {
-  width: 200px;
+.breath-shape {
+  position: relative;
+  width: 220px;
   height: 200px;
   margin: 0 auto 24px;
+}
+
+.breath-halo {
+  position: absolute;
+  inset: -20px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #9db38c, var(--accent));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--white);
+  background: conic-gradient(from 0deg, var(--tc1, var(--accent-soft)), var(--tc3, var(--accent)), var(--tc2, #9db38c), var(--tc4, var(--bg-alt)), var(--tc1, var(--accent-soft)));
+  filter: blur(26px);
+  opacity: 0.55;
+  z-index: -1;
+  animation: haloSpin 50s linear infinite;
+}
+
+@keyframes haloSpin {
+  to { transform: rotate(360deg); }
+}
+
+.breath-triangle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.triangle-outline {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.triangle-dot {
+  fill: #ffffff;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85));
+}
+
+.breath-shape span {
+  position: absolute;
+  top: 66%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80%;
+  text-align: center;
+  color: #ffffff;
   font-family: var(--serif);
   font-size: 1.1rem;
-  transform: scale(1);
-  box-shadow: 0 0 0 12px rgba(219, 228, 214, 0.5);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
 .meditate-time {
@@ -390,12 +459,98 @@ button.link-arrow {
   flex-wrap: wrap;
 }
 
+.meditate-settings {
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.setting-row select {
+  font-family: var(--sans);
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--white);
+}
+
+.pace-inputs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pace-inputs span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pace-inputs input {
+  width: 46px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-family: var(--sans);
+  text-align: center;
+}
+
+.meditate-settings select:disabled,
+.meditate-settings input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.music-row { align-items: flex-start; }
+
+.music-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.music-btn {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.music-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meditate-panel { animation: none; }
+  .breath-halo { animation: none; }
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .hero, .about, .contact-grid { grid-template-columns: 1fr; }
   .hero-image { order: -1; }
   .card-grid { grid-template-columns: repeat(2, 1fr); }
-  .people-grid, .quote-grid { grid-template-columns: 1fr; }
+  .quote-grid { grid-template-columns: 1fr; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
